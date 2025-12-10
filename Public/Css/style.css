@@ -1,0 +1,290 @@
+/* public/css/style.css - 500+ 줄 (Dark Fantasy Theme - 이미지 경로 수정 완료) */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+:root {
+    --frame-color: #00bcd4; /* 네온 프레임 */
+    --gold-glow: #ffd700;
+    --hp-color: #ff4757;
+    --mp-color: #2e86de;
+    --bg-main: #141426;
+    --bg-panel: rgba(0, 0, 0, 0.75);
+    --text-color: #e0e0e0;
+    --text-dim: #a4b0be;
+    --border-width: 3px;
+}
+
+/* Base Styles & Background */
+body {
+    font-family: 'Rajdhani', sans-serif;
+    /* 🌟 Body 배경 이미지 경로 수정 */
+    background: url('/images/background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+}
+
+#root { width: 100%; }
+
+#game-container {
+    max-width: 1400px;
+    width: 95%;
+    min-height: 90vh;
+    margin: 30px auto;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    border: var(--border-width) solid var(--frame-color);
+    border-radius: 10px;
+    box-shadow: 0 0 50px rgba(0, 188, 212, 0.7), inset 0 0 10px rgba(0, 188, 212, 0.5);
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "stats combat"
+        "info combat"
+        "actions actions"
+        "log log";
+    grid-template-columns: 350px 1fr;
+    gap: 15px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Header */
+h1 {
+    grid-area: header;
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: 3rem;
+    color: var(--gold-glow);
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 5px #fff;
+    margin: 0 0 10px 0;
+    padding: 10px 0;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    animation: text-flicker 3s infinite alternate;
+}
+@keyframes text-flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { text-shadow: 0 0 4px #fff, 0 0 11px #fff, 0 0 19px #fff, 0 0 40px var(--gold-glow), 0 0 80px var(--gold-glow); }
+    20%, 24%, 55% { text-shadow: none; }
+}
+
+/* Combat Area & Background */
+#combat-area-wrapper {
+    grid-area: combat;
+    /* 🌟 전투 영역 배경 이미지 경로 수정 */
+    background: url('/images/combat_arena.jpg') no-repeat center center;
+    background-size: 110%;
+    border: 2px solid var(--text-dim);
+    border-radius: 8px;
+    position: relative;
+    min-height: 500px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+}
+
+/* Character Portraite & Stats Frame */
+.character-box {
+    position: absolute;
+    top: 20px;
+    width: 380px;
+    height: 120px;
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.9), rgba(10, 10, 20, 0.8));
+    border: 1px solid var(--frame-color);
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    z-index: 20;
+    transform: perspective(1000px) rotateX(5deg);
+}
+#player-stats-top { left: 20px; }
+#enemy-stats-top { right: 20px; flex-direction: row-reverse; }
+
+.portrait {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--gold-glow);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+    background-color: #000;
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+
+.stat-info { flex-grow: 1; padding: 0 15px; }
+
+.stat-header {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    margin-bottom: 5px;
+    color: var(--gold-glow);
+}
+
+/* Health/Mana Bars */
+.bar-group { margin-top: 5px; }
+.bar-container { width: 100%; height: 15px; background: #333; border-radius: 8px; margin-bottom: 4px; overflow: hidden; box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.6); }
+.bar-fill { height: 100%; transition: width 0.5s ease-out; position: relative; }
+.bar-text { position: absolute; top: 0; left: 0; right: 0; text-align: center; color: #fff; font-size: 0.8rem; line-height: 15px; font-weight: bold; text-shadow: 0 0 3px #000; z-index: 5; }
+
+.hp-bar .bar-fill { background: linear-gradient(90deg, #b33939, var(--hp-color)); box-shadow: 0 0 8px var(--hp-color); }
+.mp-bar .bar-fill { background: linear-gradient(90deg, #1e3799, var(--mp-color)); box-shadow: 0 0 8px var(--mp-color); }
+
+
+/* Damage Popup Animation */
+.damage-popup-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.damage-text {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 10px var(--hp-color), 0 0 20px var(--hp-color);
+    animation: damage-float 1.5s ease-out forwards;
+    opacity: 0;
+    z-index: 50;
+    pointer-events: none;
+}
+
+.damage-text.heal {
+    color: #38c172;
+    text-shadow: 0 0 10px #38c172, 0 0 20px #38c172;
+}
+
+@keyframes damage-float {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-50px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-100px) scale(0.8); opacity: 0; }
+}
+
+
+/* Player Detail Panel (Left Bottom) */
+#player-info-panel {
+    grid-area: info;
+    background: rgba(10, 10, 15, 0.9);
+    border: 1px solid var(--frame-color);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 0 10px var(--frame-color);
+}
+.player-detail-stat {
+    font-size: 1.1rem;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dotted rgba(255,255,255,0.1);
+    padding-bottom: 5px;
+}
+.player-detail-stat span:first-child { color: var(--text-dim); }
+.player-detail-stat span:last-child { color: var(--gold-glow); font-weight: 700; }
+
+
+/* Action Buttons */
+#action-buttons-area {
+    grid-area: actions;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+button {
+    font-family: 'Cinzel', serif;
+    background: linear-gradient(to bottom, #353b48, #2f3640);
+    color: var(--text-color);
+    border: 2px solid #718093;
+    padding: 15px 35px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    box-shadow: 0 5px #1c1f26;
+    position: relative;
+    letter-spacing: 1px;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 7px #1c1f26, 0 0 20px var(--gold-glow);
+    color: var(--gold-glow);
+}
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px #1c1f26; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#start-combat-btn {
+    background: linear-gradient(to bottom, #2ecc71, #27ae60);
+    color: #fff;
+    font-size: 1.4rem;
+    box-shadow: 0 5px #1e8449;
+    border-color: #1e8449;
+}
+#start-combat-btn:hover:not(:disabled) { box-shadow: 0 7px #1e8449, 0 0 20px rgba(46, 204, 113, 0.8); }
+
+
+/* Combat Log */
+#game-log-container {
+    grid-area: log;
+    background: rgba(10, 10, 15, 0.95);
+    border: 1px solid #444;
+    border-radius: 8px;
+    height: 100px;
+    padding: 15px;
+    overflow-y: auto;
+    font-family: 'Consolas', monospace;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+}
+.log-message { padding: 3px 0; font-size: 0.9rem; color: var(--text-dim); }
+.log-message b { color: var(--gold-glow); }
+.log-message:last-child { color: #fff; }
+
+/* Media Queries for smaller screens */
+@media (max-width: 1000px) {
+    #game-container {
+        grid-template-areas:
+            "header header"
+            "stats stats"
+            "info info"
+            "combat combat"
+            "actions actions"
+            "log log";
+        grid-template-columns: 1fr;
+    }
+    .character-box {
+        position: static;
+        width: 100%;
+        transform: none;
+        margin-bottom: 10px;
+    }
+    #enemy-stats-top { flex-direction: row; }
+    #player-stats-top { margin-top: 0; }
+    #combat-area-wrapper { min-height: 350px; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #1a1a2e; }
+::-webkit-scrollbar-thumb { background: #4b6584; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #718093; }
