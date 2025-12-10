@@ -1,5 +1,7 @@
 // src/components/PlayerStats.jsx
+
 import React from 'react';
+import StatusEffects from './StatusEffects';
 
 const PlayerStatsTop = ({ player }) => {
     const healthRatio = (player.health / player.maxHealth) * 100;
@@ -8,7 +10,6 @@ const PlayerStatsTop = ({ player }) => {
     return (
         <div id="player-stats-top" className="character-box" style={{ gridArea: 'stats' }}>
             <div className="portrait">
-                {/* 🌟 이미지 경로 수정 완료 */}
                 <img src="/images/player.png" alt="Player Portrait" />
             </div>
 
@@ -26,6 +27,8 @@ const PlayerStatsTop = ({ player }) => {
                         <div className="bar-text">MP: {player.mana}/{player.maxMana}</div>
                     </div>
                 </div>
+
+                <StatusEffects character={player} />
             </div>
         </div>
     );

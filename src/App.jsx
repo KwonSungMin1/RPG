@@ -1,6 +1,6 @@
-// src/App.jsx
+// src/App.jsx (V14: UI 프레임 안정화)
+
 import React, { useState, useEffect } from 'react';
-// 🌟 경로 수정 완료: './hooks/useGame'로 수정되었습니다.
 import { useGame } from './hooks/useGame';
 import PlayerStatsTop from './components/PlayerStats';
 import EnemyStatsTop from './components/EnemyStats';
@@ -21,7 +21,7 @@ const PlayerDetailPanel = ({ player }) => (
 );
 
 const App = () => {
-    const { gameState, startGame, startEncounter, handlePlayerAction } = useGame();
+    const { gameState, startGame, startEncounter, handlePlayerAction, isIdle } = useGame();
     const [damagePopups, setDamagePopups] = useState([]);
 
     const handleActionWithPopup = async (actionType, skillName = 'Attack') => {
@@ -60,22 +60,38 @@ const App = () => {
         }
     }, [damagePopups]);
 
+    // 🌟🌟🌟 이 부분이 중요합니다. isIdle 또는 INITIAL 상태일 때도 UI 프레임을 유지합니다. 🌟🌟🌟
+    // 적 스탯 패널은 currentEnemy가 있을 때만 렌더링되도록 처리합니다.
+    const showCombatUI = gameState.state !== 'INITIAL';
 
     return (
         <div id="game-container">
             <h1>CHRONICLES OF DARKNESS</h1>
 
+            {/* 플레이어 스탯 패널은 항상 표시 */}
             <PlayerStatsTop player={gameState.player} />
 
             <div id="combat-area-wrapper">
-                <EnemyStatsTop enemy={gameState.currentEnemy} />
+                {/* 몬스터 스탯 패널은 currentEnemy가 있을 때만 표시 */}
+                {gameState.currentEnemy && <EnemyStatsTop enemy={gameState.currentEnemy} />}
+
                 <div className="damage-popup-container">
+                    {/* 데미지 팝업 */}
                     {damagePopups.map(popup => (
                         <DamagePopup key={popup.id} popup={popup} />
                     ))}
                 </div>
+
+                {/* 🌟 IDLE 상태일 때 중앙에 메시지 표시 */}
+                {isIdle && (
+                    <div className="combat-idle-message">
+                        <h2>탐험할 준비가 되셨나요?</h2>
+                        <p>새로운 적을 찾아 나설 시간입니다.</p>
+                    </div>
+                )}
             </div>
 
+            {/* 플레이어 상세 정보 패널은 항상 표시 */}
             <PlayerDetailPanel player={gameState.player} />
 
             <div id="action-buttons-area">

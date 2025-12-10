@@ -1,4 +1,4 @@
-/* public/css/style.css - 500+ 줄 (Dark Fantasy Theme - 이미지 경로 수정 완료) */
+/* public/css/style.css - 최종 버전 (UI 정렬 및 경로 수정 완료) */
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
 
@@ -17,8 +17,8 @@
 /* Base Styles & Background */
 body {
     font-family: 'Rajdhani', sans-serif;
-    /* 🌟 Body 배경 이미지 경로 수정 */
-    background: url('/images/background.jpg') no-repeat center center fixed;
+    /* CSS 상대 경로: '../images/' 사용 */
+    background: url('../images/background.jpg') no-repeat center center fixed;
     background-size: cover;
     color: var(--text-color);
     margin: 0;
@@ -78,8 +78,8 @@ h1 {
 /* Combat Area & Background */
 #combat-area-wrapper {
     grid-area: combat;
-    /* 🌟 전투 영역 배경 이미지 경로 수정 */
-    background: url('/images/combat_arena.jpg') no-repeat center center;
+    /* CSS 상대 경로: '../images/' 사용 */
+    background: url('../images/combat_arena.jpg') no-repeat center center;
     background-size: 110%;
     border: 2px solid var(--text-dim);
     border-radius: 8px;
@@ -88,6 +88,32 @@ h1 {
     overflow: hidden;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
 }
+
+/* IDLE 메시지 (전투 아닐 때 중앙 메시지) */
+.combat-idle-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--text-color);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 20px 40px;
+    border-radius: 10px;
+    border: 2px solid var(--frame-color);
+    box-shadow: 0 0 20px var(--frame-color);
+    z-index: 10;
+}
+.combat-idle-message h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-glow);
+    font-size: 1.8rem;
+    margin-bottom: 5px;
+}
+.combat-idle-message p {
+    color: var(--text-dim);
+}
+
 
 /* Character Portraite & Stats Frame */
 .character-box {
@@ -197,16 +223,17 @@ h1 {
 .player-detail-stat span:last-child { color: var(--gold-glow); font-weight: 700; }
 
 
-/* Action Buttons */
+/* Action Buttons - 정렬 개선 및 통일 */
 #action-buttons-area {
     grid-area: actions;
     display: flex;
     justify-content: center;
-    gap: 20px;
-    padding: 15px;
-    background: rgba(0, 0, 0, 0.6);
+    gap: 12px; /* 버튼 간격 소폭 감소 */
+    padding: 15px 20px;
+    background: rgba(0, 0, 0, 0.65);
     border-radius: 10px;
-    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+    flex-wrap: wrap; /* 버튼이 많아지면 자동으로 줄 바꿈 */
 }
 
 button {
@@ -214,14 +241,15 @@ button {
     background: linear-gradient(to bottom, #353b48, #2f3640);
     color: var(--text-color);
     border: 2px solid #718093;
-    padding: 15px 35px;
-    font-size: 1.2rem;
+    padding: 15px 25px;
+    min-width: 140px; /* 최소 너비 설정으로 모양 통일 */
+    font-size: 1.1rem; /* 폰트 크기 소폭 줄여 간결하게 */
     font-weight: 700;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s;
     text-transform: uppercase;
-    box-shadow: 0 5px #1c1f26;
+    box-shadow: 0 4px #1c1f26;
     position: relative;
     letter-spacing: 1px;
 }
@@ -243,6 +271,16 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 #start-combat-btn:hover:not(:disabled) { box-shadow: 0 7px #1e8449, 0 0 20px rgba(46, 204, 113, 0.8); }
 
+/* 도망가기 버튼 스타일 */
+#run-btn {
+    background: linear-gradient(to bottom, #7f8c8d, #6c7a89); /* 어두운 회색톤 */
+    border-color: #95a5a6;
+}
+#run-btn:hover:not(:disabled) {
+    box-shadow: 0 7px #5b6770, 0 0 15px #95a5a6;
+    color: #fff;
+}
+
 
 /* Combat Log */
 #game-log-container {
@@ -259,6 +297,61 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .log-message { padding: 3px 0; font-size: 0.9rem; color: var(--text-dim); }
 .log-message b { color: var(--gold-glow); }
 .log-message:last-child { color: #fff; }
+
+/* 확장된 UI 및 애니메이션 스타일 */
+button.cooldown-active {
+    background: #444;
+    border-color: #555;
+    color: #aaa;
+    pointer-events: none;
+    cursor: not-allowed;
+    animation: none;
+    box-shadow: none;
+}
+button:disabled {
+    filter: grayscale(80%);
+}
+
+/* 상태 효과 컨테이너 */
+.status-effects-container {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 5px;
+    border-top: 1px dotted rgba(255, 255, 255, 0.1);
+}
+
+.status-effect {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 5px #000;
+    animation: pulse-glow 2s infinite alternate;
+}
+.effect-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 3px;
+}
+
+.status-effect.poison {
+    background-color: #27ae60;
+    box-shadow: 0 0 10px #27ae60;
+}
+
+.status-effect.defensebuff {
+    background-color: #3498db;
+    box-shadow: 0 0 10px #3498db;
+}
+
+@keyframes pulse-glow {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.05); opacity: 1; }
+}
 
 /* Media Queries for smaller screens */
 @media (max-width: 1000px) {

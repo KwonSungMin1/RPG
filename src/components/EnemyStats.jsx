@@ -1,10 +1,17 @@
 // src/components/EnemyStats.jsx
+
 import React from 'react';
+import StatusEffects from './StatusEffects';
 
 const EnemyStatsTop = ({ enemy }) => {
     if (!enemy) return null;
 
     const healthRatio = (enemy.health / enemy.maxHealth) * 100;
+
+    // 보스 이미지 로직: 특정 이름이면 enemy_boss.png 사용
+    const isBoss = enemy.name === 'Void Horror' || enemy.name === 'Lich King';
+    const enemyImage = isBoss ? '/images/enemy_boss.png' : '/images/enemy.png';
+    const borderColor = isBoss ? '#c0392b' : '#e74c3c';
 
     return (
         <div id="enemy-stats-top" className="character-box">
@@ -21,11 +28,12 @@ const EnemyStatsTop = ({ enemy }) => {
                 <div style={{ marginTop: '5px', fontSize: '0.9rem', color: '#7f8c8d' }}>
                     Reward: {enemy.expReward} EXP, {enemy.goldReward} G
                 </div>
+
+                <StatusEffects character={enemy} />
             </div>
 
-            <div className="portrait" style={{ borderColor: '#e74c3c' }}>
-                {/* 🌟 이미지 경로 수정 완료 */}
-                <img src="/images/enemy.png" alt="Enemy Portrait" />
+            <div className="portrait" style={{ borderColor: borderColor }}>
+                <img src={enemyImage} alt={`${enemy.name} Portrait`} />
             </div>
         </div>
     );
